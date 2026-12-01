@@ -364,3 +364,59 @@ body[data-tripulacion="aumentada"] .only-minima { display: none; }
 .grid > div { display: flex; flex-direction: column; justify-content: space-between; }
 .card.centrado .grid > div { align-items: center; }
 .tv h2 { white-space: nowrap; } .tv b { font-size: 22px; }
+
+/* Botón de información sobre el último cierre de puertas */
+button.restante.con-info { display: block; width: 100%; border: 0; font: inherit; cursor: pointer; }
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+/* Ventana emergente */
+.explicacion {
+  width: min(92vw, 440px);
+  max-height: 85vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+}
+.explicacion::backdrop { background: rgba(5, 10, 20, .6); backdrop-filter: blur(3px); }
+.explicacion[open] { animation: aparecer .22s ease-out; }
+.explicacion[open]::backdrop { animation: oscurecer .22s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes oscurecer { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .explicacion[open], .explicacion[open]::backdrop { animation: none; } }
+.explicacion-caja { position: relative; padding: 20px 20px 16px; font-size: 16px; line-height: 1.45; }
+.explicacion h3 { margin: 0 32px 10px 0; font-size: 19px; }
+.explicacion p { margin: 0 0 12px; color: var(--muted); }
+.explicacion-cerrar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.cuenta { margin: 4px 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); }
+.cuenta div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.cuenta span { color: var(--muted); }
+.cuenta .total { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; }
+.cuenta .total span { color: var(--text); }

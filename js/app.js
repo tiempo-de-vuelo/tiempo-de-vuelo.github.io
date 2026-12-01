@@ -167,22 +167,47 @@ function renderVuelo(r, datos) {
     estado = 'ilegal';
     avisos.push(`El block time (${formatDuracion(block)} h) supera el tiempo de vuelo permitido (${formatDuracion(tope)} h).`);
   }
-  if (u.cierrePuertas < s.presentacion) {
+  if (u.cierrePuertas < r.presentacion) {
     estado = 'ilegal';
     avisos.push('El tramo no entra en el tiempo de servicio: el cierre de puertas quedaría antes de la presentación.');
   }
   vueloChip.innerHTML = `${chip(block > tope ? 'ilegal' : 'legal')} `;
   despegueOut.innerHTML = `
-    <div class="restante ${estado}">
-      <span>Último horario de cierre de puertas</span>
+    <button type="button" class="restante ${estado} con-info" id="infoCierre" aria-haspopup="dialog">
+      <span>Último horario de cierre de puertas <i class="info" aria-hidden="true">i</i></span>
       <b>${hora(u.cierrePuertas)}</b>
-    </div>
+    </button>
     <div class="grid">
       <div><span>Último despegue</span><b>${hora(u.despegue)}</b></div>
       <div><span>Último arribo permitido</span><b>${hora(u.arribo)}</b></div>
     </div>
     ${avisos.map((a) => `<p class="note aviso">${a}</p>`).join('')}`;
+
+  document.getElementById('infoCierre').addEventListener('click', () => abrirExplicacion(
+    'Último horario de cierre de puertas',
+    `<p>Es la hora más tarde a la que se pueden cerrar las puertas del último tramo para llegar a calzas sin pasarte del tiempo de servicio permitido.</p>
+     <div class="cuenta">
+       <div><span>Último arribo permitido</span><b>${hora(u.arribo)}</b></div>
+       <div><span>− Taxi in</span><b>0:10</b></div>
+       <div><span>− Block time del último tramo</span><b>${formatDuracion(block)}</b></div>
+       <div><span>− Taxi out</span><b>0:10</b></div>
+       <div class="total"><span>= Cierre de puertas</span><b>${hora(u.cierrePuertas)}</b></div>
+     </div>
+     <p>El último arribo permitido sale de tu presentación (${hora(r.presentacion)}) más el tiempo máximo de servicio (${formatDuracion(s.max)} h, ${s.fuente} del Decreto 378/2025).</p>
+     <p>Si las puertas se cierran más tarde, el arribo quedaría fuera del tiempo de servicio permitido.</p>`,
+  ));
 }
+
+// Ventana emergente de explicación: se cierra tocando afuera, con la × o con Escape.
+const explicacion = document.getElementById('explicacion');
+function abrirExplicacion(titulo, html) {
+  document.getElementById('explicacionTitulo').textContent = titulo;
+  document.getElementById('explicacionTexto').innerHTML = html;
+  explicacion.showModal();
+}
+explicacion.addEventListener('click', (e) => {
+  if (e.target === explicacion || e.target.closest('.explicacion-cerrar')) explicacion.close();
+});
 
 // Cuenta una "consulta" en GoatCounter cuando el usuario carga datos y obtiene un resultado.
 // Espera 3 s sin cambios y no repite la misma presentación/arribo en la sesión.
