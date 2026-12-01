@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Tiempos de Vuelo y Servicios">
+  <meta name="apple-mobile-web-app-title" content="Tiempo Vuelo">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -100,13 +100,19 @@
         </div>
         <p class="note" id="vueloNotas"></p>
         <hr class="sep">
-        <h2>Último horario cierre de puertas</h2>
-        <span class="lbl">Insertar aquí el Block time del último tramo (h : min)</span>
-        <div class="hm">
-          <input type="number" inputmode="numeric" min="0" max="20" id="blockH" name="blockH" form="form" placeholder="h" aria-label="Block time, horas">
-          <span>:</span>
-          <input type="number" inputmode="numeric" min="0" max="59" id="blockM" name="blockM" form="form" placeholder="min" aria-label="Block time, minutos">
+        <h2>Último horario de cierre de puertas</h2>
+        <span class="lbl">Inserte aquí los horarios de vuelo del último tramo (HH:MM)</span>
+        <div class="times">
+          <div class="field">
+            <label for="vueloInicio">Inicio de vuelo</label>
+            <input type="time" id="vueloInicio" name="vueloInicio" form="form">
+          </div>
+          <div class="field">
+            <label for="vueloFin">Fin de vuelo</label>
+            <input type="time" id="vueloFin" name="vueloFin" form="form">
+          </div>
         </div>
+        <p class="note center" id="blockCalculado" hidden></p>
         <div id="despegueOut"></div>
         <p class="note">Último cierre de puertas incluye 10 min de taxi out y 10 min de taxi in.</p>
       </div>

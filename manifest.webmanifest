@@ -1,6 +1,6 @@
 {
   "name": "Tiempos de Vuelo y Servicios",
-  "short_name": "Tiempos de Vuelo y Servicios",
+  "short_name": "Tiempo Vuelo",
   "description": "Tiempos de vuelo, servicio y descanso según el Decreto 378/2025.",
   "lang": "es",
   "start_url": "./",

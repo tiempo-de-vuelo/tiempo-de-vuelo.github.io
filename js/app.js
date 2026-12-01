@@ -1,4 +1,4 @@
-import { evaluar, formatHora, formatDuracion, ultimoDespegue } from './rules.js';
+import { evaluar, formatHora, formatDuracion, parseHora, ultimoDespegue } from './rules.js';
 
 const STORAGE_KEY = 'servicio378:v1';
 const form = document.getElementById('form');
@@ -9,6 +9,7 @@ const vueloChip = document.getElementById('vueloChip');
 const vueloMax = document.getElementById('vueloMax');
 const vueloNotas = document.getElementById('vueloNotas');
 const despegueOut = document.getElementById('despegueOut');
+const blockCalculado = document.getElementById('blockCalculado');
 const segmentosInput = document.getElementById('segmentos');
 const segmentosOut = document.getElementById('segmentosOut');
 
@@ -109,7 +110,7 @@ function render(r, datos) {
   if (esPiloto) renderVuelo(r, datos);
 
   const d = r.descanso;
-  html += `<div class="card">
+  html += `<div class="card centrado">
     <h2>Descanso mínimo</h2>
     <div class="grid">
       <div><span>Descanso por compañía</span><b>${dur(d.compania)}</b></div>
@@ -131,12 +132,13 @@ function render(r, datos) {
   salida2.innerHTML = html;
 }
 
+// Block time del último tramo a partir de sus horarios de inicio y fin (HH:MM).
+// Si el fin es anterior al inicio, el vuelo termina al día siguiente.
 function leerBlock(datos) {
-  const hh = datos.blockH === '' || datos.blockH == null ? null : Number(datos.blockH);
-  const mm = datos.blockM === '' || datos.blockM == null ? null : Number(datos.blockM);
-  if (hh === null && mm === null) return null;
-  const total = (hh || 0) * 60 + (mm || 0);
-  return Number.isFinite(total) && total > 0 ? total : null;
+  const inicio = parseHora(datos.vueloInicio);
+  const fin = parseHora(datos.vueloFin);
+  if (inicio === null || fin === null || inicio === fin) return null;
+  return fin > inicio ? fin - inicio : fin + 24 * 60 - inicio;
 }
 
 function renderVuelo(r, datos) {
@@ -150,11 +152,13 @@ function renderVuelo(r, datos) {
   vueloNotas.textContent = notas.join(' ');
 
   const block = leerBlock(datos);
+  blockCalculado.hidden = block === null;
   if (block === null) {
-    vueloChip.innerHTML = '';
-    despegueOut.innerHTML = '<p class="note center">Cargá el block time para calcular el último despegue.</p>';
+    vueloChip.innerHTML = `${chip('legal')} `;
+    despegueOut.innerHTML = '<p class="note center">Cargá los horarios de vuelo para calcular el último despegue.</p>';
     return;
   }
+  blockCalculado.textContent = `Block time del último tramo: ${formatDuracion(block)} h`;
 
   const u = ultimoDespegue(s.limiteArribo, block);
   const avisos = [];
@@ -167,10 +171,10 @@ function renderVuelo(r, datos) {
     estado = 'ilegal';
     avisos.push('El tramo no entra en el tiempo de servicio: el cierre de puertas quedaría antes de la presentación.');
   }
-  vueloChip.innerHTML = `${chip(estado)} `;
+  vueloChip.innerHTML = `${chip(block > tope ? 'ilegal' : 'legal')} `;
   despegueOut.innerHTML = `
     <div class="restante ${estado}">
-      <span>Último horario cierre de puertas</span>
+      <span>Último horario de cierre de puertas</span>
       <b>${hora(u.cierrePuertas)}</b>
     </div>
     <div class="grid">
@@ -295,6 +299,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     let reg;
     try { reg = await navigator.serviceWorker.register('./sw.js'); } catch { return; }
+    if (!reg) return;
     try { localStorage.setItem(CLAVE_CHEQUEO, String(Date.now())); } catch { /* sin almacenamiento */ }
 
     document.addEventListener('visibilitychange', () => {
