@@ -1,6 +1,6 @@
 // Service worker: guarda la app en caché para que funcione sin conexión.
 // Subí VERSION cada vez que cambien los archivos para que los teléfonos descarguen la nueva versión.
-const VERSION = 'v24';
+const VERSION = 'v25';
 const CACHE = `servicio378-${VERSION}`;
 const ARCHIVOS = [
   './',
@@ -29,6 +29,11 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
+});
+
+// Chequeo diario en segundo plano (solo Android/Chrome con la app instalada).
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'actualizar-app') event.waitUntil(self.registration.update());
 });
 
 self.addEventListener('fetch', (event) => {

@@ -252,8 +252,63 @@ restaurar();
 if (segmentosInput.value === '7') segmentosOut.textContent = '7+';
 actualizar();
 
+// Actualizaciones en segundo plano. El navegador ya busca una versión nueva cada vez que se
+// abre la app; además se busca al volver a primer plano o al recuperar señal, como máximo
+// una vez por día. La versión nueva se descarga sola y se aplica sin interrumpir al usuario.
+const UN_DIA = 24 * 60 * 60 * 1000;
+const CLAVE_CHEQUEO = 'ultimoChequeoVersion';
+
+function chequeadoHoy() {
+  try { return Date.now() - (Number(localStorage.getItem(CLAVE_CHEQUEO)) || 0) < UN_DIA; } catch { return false; }
+}
+
+async function buscarActualizacion(reg) {
+  if (!navigator.onLine || chequeadoHoy()) return;
+  try {
+    await reg.update();
+    localStorage.setItem(CLAVE_CHEQUEO, String(Date.now()));
+  } catch { /* sin señal: se reintenta en la próxima oportunidad */ }
+}
+
+function avisarVersionNueva() {
+  if (document.getElementById('versionNueva')) return;
+  const aviso = document.createElement('div');
+  aviso.id = 'versionNueva';
+  aviso.className = 'version-nueva';
+  aviso.innerHTML = '<span>Hay una versión nueva.</span><button type="button">Actualizar</button>';
+  aviso.querySelector('button').addEventListener('click', () => location.reload());
+  document.body.appendChild(aviso);
+}
+
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const habiaVersion = !!navigator.serviceWorker.controller;
+  let recargarAlOcultar = false;
+
+  // Cuando la versión nueva toma el control: si la app no está a la vista se recarga sola;
+  // si está a la vista, se ofrece actualizar y se aplica igual la próxima vez que se oculte.
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habiaVersion) return; // primera instalación, no hay nada que actualizar
+    if (document.hidden) location.reload();
+    else { recargarAlOcultar = true; avisarVersionNueva(); }
+  });
+
+  window.addEventListener('load', async () => {
+    let reg;
+    try { reg = await navigator.serviceWorker.register('./sw.js'); } catch { return; }
+    try { localStorage.setItem(CLAVE_CHEQUEO, String(Date.now())); } catch { /* sin almacenamiento */ }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && recargarAlOcultar) location.reload();
+      if (!document.hidden) buscarActualizacion(reg);
+    });
+    window.addEventListener('online', () => buscarActualizacion(reg));
+
+    // Android (Chrome) con la app instalada: chequeo diario aunque la app esté cerrada.
+    if ('periodicSync' in reg) {
+      try {
+        const permiso = await navigator.permissions.query({ name: 'periodic-background-sync' });
+        if (permiso.state === 'granted') await reg.periodicSync.register('actualizar-app', { minInterval: UN_DIA });
+      } catch { /* no soportado */ }
+    }
   });
 }
