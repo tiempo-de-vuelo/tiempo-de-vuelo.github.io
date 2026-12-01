@@ -1,6 +1,6 @@
 {
-  "name": "Servicio 378 – Calculadora de tiempos de servicio",
-  "short_name": "Servicio 378",
+  "name": "Tiempos de Vuelo y Servicios",
+  "short_name": "Tiempos de Vuelo y Servicios",
   "description": "Tiempos de vuelo, servicio y descanso según el Decreto 378/2025.",
   "lang": "es",
   "start_url": "./",
